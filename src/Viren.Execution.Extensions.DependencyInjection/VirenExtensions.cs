@@ -13,12 +13,22 @@ namespace Viren.Execution.Extensions.DependencyInjection
             return serviceCollection.AddVirenExecution(ops => ops.UseEnvironment(environment, clientSecret));
         }
 
+        public static IServiceCollection AddVirenExecution(this IServiceCollection serviceCollection, Environment environment, string clientSecret, VirenRetryOptions retry)
+        {
+            return serviceCollection.AddVirenExecution(ops =>
+            {
+                ops.UseEnvironment(environment, clientSecret);
+                ops.Retry = retry;
+            });
+        }
+
         public static IServiceCollection AddVirenExecution(this IServiceCollection serviceCollection, Action<VirenExecutionOptions> configureOptions,
             Action<IHttpClientBuilder> extendVirenHttpClient = null)
         {
             new VirenRegistrations(serviceCollection)
                 .AddVirenExecutionOptions(configureOptions)
                 .AddAuthenticationHandler()
+                .AddRetryHandler()
                 .AddVirenExecutionClient(extendVirenHttpClient);
 
             return serviceCollection;

@@ -30,6 +30,33 @@ var httpClient = VirenHttpClientFactory.Create(clientSecret, environment);
 var executionClient = new ExecutionClient(httpClient);
 ```
 
+### Retrying failed requests
+Retries are disabled by default. Call `WithRetry()` on the options to opt in with the default settings:
+```csharp
+var options = new VirenExecutionOptions().UseProduction(clientSecret).WithRetry();
+var httpClient = VirenHttpClientFactory.Create(options);
+
+// or with dependency injection
+services.AddVirenExecution(o => o.UseProduction(clientSecret).WithRetry());
+```
+Pass a `VirenRetryOptions` to change the settings:
+```csharp
+var options = new VirenExecutionOptions().UseProduction(clientSecret).WithRetry(new VirenRetryOptions
+{
+    MaxRetries = 3,                         // default 3
+    BaseDelay = TimeSpan.FromSeconds(1),    // default 1s
+    MaxDelay = TimeSpan.FromSeconds(30)     // default 30s
+});
+```
+The shorthand overloads accept retry options as well:
+```csharp
+var httpClient = VirenHttpClientFactory.Create(clientSecret, Environment.Production, new VirenRetryOptions());
+services.AddVirenExecution(Environment.Production, clientSecret, new VirenRetryOptions());
+```
+Network failures and the status codes 408, 429, 500, 502, 503 and 504 are retried with exponential backoff (1s, 2s, 4s, ... with the default `BaseDelay`, capped at `MaxDelay`).
+A `Retry-After` header is honoured; if it asks to wait longer than `MaxDelay`, the response is returned without retrying.
+Note that `HttpClient.Timeout` (100 seconds by default) applies to all attempts together, not to each attempt.
+
 ### Execute calculation
 ```csharp
 var request = new ExecuteCalculationRequest()
