@@ -66,7 +66,8 @@ namespace Viren.Core.Retry
 
         private static bool IsTransient(HttpResponseMessage response)
         {
-            switch ((int)response.StatusCode)
+            var statusCode = (int)response.StatusCode;
+            switch (statusCode)
             {
                 case 408:
                 case 429:
@@ -76,8 +77,13 @@ namespace Viren.Core.Retry
                 case 504:
                     return true;
                 default:
-                    return false;
+                    return IsCloudflareError(statusCode);
             }
+        }
+
+        private static bool IsCloudflareError(int statusCode)
+        {
+            return statusCode >= 520 && statusCode <= 527;
         }
 
         private TimeSpan GetDelay(int attempt, HttpResponseMessage response)
