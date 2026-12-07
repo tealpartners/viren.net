@@ -34,6 +34,12 @@ namespace Viren.Core.Helpers
         }
 
 
+        public static VirenExecutionOptions WithRetry(this VirenExecutionOptions options, VirenRetryOptions retry = null)
+        {
+            options.Retry = retry ?? new VirenRetryOptions();
+            return options;
+        }
+
         public static VirenExecutionOptions UseEnvironment(this VirenExecutionOptions options, Environment environment, string clientSecret)
         {
             switch (environment)

@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Threading;
 using System.Threading.Tasks;
+using Viren.Core.Retry;
 
 namespace Viren.Core.Authentication
 {
@@ -20,11 +21,22 @@ namespace Viren.Core.Authentication
             _virenConfig = virenConfig;
         }
 
+        public AuthenticationHandler(VirenExecutionOptions virenConfig, HttpMessageHandler innerHandler): base(innerHandler)
+        {
+            _virenConfig = virenConfig;
+        }
+
         public static AuthenticationHandler CreateFallback(VirenExecutionOptions virenConfig)
         {
             //the non DI version needs innerhandler: System.InvalidOperationException : The inner handler has not been assigned.
             //the DI version crashes : System.InvalidOperationException: The 'InnerHandler' property must be null. 'DelegatingHandler' instances provided to 'HttpMessageHandlerBuilder' must not be reused or cached.
-            return new AuthenticationHandler(virenConfig, true);
+            HttpMessageHandler innerHandler = new HttpClientHandler();
+            if (virenConfig.Retry != null)
+            {
+                innerHandler = new RetryHandler(virenConfig.Retry, innerHandler);
+            }
+
+            return new AuthenticationHandler(virenConfig, innerHandler);
         }
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)

@@ -22,6 +22,18 @@ namespace Viren.Execution
             return Create(new VirenExecutionOptions().UseEnvironment(environment, secretKey));
         }
 
+        public static HttpClient Create(string secretKey, string virenDomain, string trustKey, VirenRetryOptions retry)
+        {
+            return Create(new VirenExecutionOptions {ClientSecret = secretKey, BaseUrl = virenDomain, TrustKey = trustKey, Retry = retry});
+        }
+
+        public static HttpClient Create(string secretKey, Viren.Core.Enums.Environment environment, VirenRetryOptions retry)
+        {
+            var options = new VirenExecutionOptions().UseEnvironment(environment, secretKey);
+            options.Retry = retry;
+            return Create(options);
+        }
+
 
         /// <summary>
         /// using this factory will asure AuthenticationHandler is instantiated only once
